@@ -1,0 +1,96 @@
+name: Deploy Test
+
+on:
+  push:
+    branches:
+      - release
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: SSH into server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            eval "$(ssh-agent -s)" 
+            ssh-add ~/.ssh/dejgit_ed25519
+            cd /var/www/hms-test/
+            echo "Changed directory to /var/www/hms-test/"
+            git checkout release
+            if [ "$(git rev-parse --abbrev-ref HEAD)" != "release" ]; then
+              echo "Not on release branch, exiting."
+              exit 1
+            fi
+            echo "Currently on release branch"
+            git pull
+            echo "Pulled latest changes from release branch"
+            cd /var/www/hms-test/infra/
+            echo "Changed directory to /var/www/hms-test/infra/"
+            docker-compose -f docker-compose-test.yaml down
+            echo "Stopped docker containers"
+            docker-compose -f docker-compose-test.yaml up -d
+            echo "Started docker containers with docker-compose-test.yaml"
+
+      - name: Checkout repository
+        uses: actions/checkout@v2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Clean server build folder
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            rm -rf /var/www/hms-test/apps/web/build/*
+            rm -rf /var/www/hms-test/apps/web/index.html
+            rm -rf /var/www/hms-test/apps/web/assets/
+            echo "Cleaned old build files"
+
+      - name: Create .env file for Vite
+        run: |
+          if [ -z "${{ secrets.VITE_API_URL_TEST }}" ]; then
+            echo "::error::VITE_API_URL_TEST secret is not set!"
+            exit 1
+          fi
+          echo -e "VITE_ENV=${{ secrets.VITE_ENV_TEST }}\nVITE_API_URL=${{ secrets.VITE_API_URL_TEST }}\nVITE_PORT=${{ secrets.VITE_PORT_TEST }}\nVITE_VERSION=${{ secrets.VITE_VERSION_TEST }}" > apps/web/.env.test
+
+      - name: Show contents of .env.test
+        run: cat apps/web/.env.test
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Install dependencies
+        run: |
+          cd apps/web
+          pnpm install --frozen-lockfile
+
+      - name: Build app
+        run: |
+          cd apps/web
+          pnpm build:test
+
+      - name: Check build output
+        run: ls -la apps/web/build
+
+      - name: Copy build to server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          source: "apps/web/build/**"
+          target: /var/www/hms-test/apps/web/build/
+          strip_components: 3

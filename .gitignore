@@ -1,0 +1,27 @@
+node_modules
+# Ignore local database and redis data
+infra/db-data/
+infra/redis-data/
+apps/api/dist/
+apps/api/.env
+apps/web/dist/
+apps/web/.env
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+.env.*.local
+
+apps/web/build/
+
+# pnpm
+.pnpm-store/
+
+# build output
+build/
+apps/**/build/
+
+# temp / backup
+*.save
+apps/api/.env

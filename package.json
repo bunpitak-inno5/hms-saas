@@ -1,0 +1,25 @@
+{
+  "name": "hms-saas-monorepo",
+  "private": true,
+  "version": "1.2.11",
+  "author": "Peter Vision Co., Ltd.",
+  "pnpm": {
+    "overrides": {
+      "baseline-browser-mapping": "latest"
+    }
+  },
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "sh -c 'pnpm dev:api & pnpm dev:web; wait'",
+    "dev:api": "pnpm --filter ./apps/api start:dev",
+    "dev:web": "pnpm --filter ./apps/web dev:web",
+    "build": "pnpm --filter ./apps/api build && pnpm --filter ./apps/web build",
+    "typecheck": "pnpm --filter ./apps/api exec tsc -p tsconfig.json --noEmit --incremental false && pnpm --filter ./apps/web exec tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "class-validator": "^0.14.2"
+  }
+}

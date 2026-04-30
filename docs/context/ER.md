@@ -1,0 +1,427 @@
+---
+config:
+  layout: elk
+---
+erDiagram
+    direction TB
+    TENANTS {
+        string id PK ""
+        string name  ""
+        string domain  ""
+        string status  ""
+        datetime created_at  ""
+        datetime updated_at  ""
+    }
+    USERS {
+        string id PK ""
+        string tenant_id FK ""
+        string name  ""
+        string email  ""
+        string role_id FK ""
+        string phone  ""
+        string status  ""
+        datetime created_at  ""
+    }
+    ROLES {
+        string id PK ""
+        string tenant_id FK ""
+        string name  ""
+        string description  ""
+    }
+    PERMISSIONS {
+        string id PK ""
+        string code  ""
+        string description  ""
+    }
+    ROLE_PERMISSIONS {
+        string id PK ""
+        string role_id FK ""
+        string permission_id FK ""
+    }
+    PLANS {
+        string id PK ""
+        string code  ""
+        string name  ""
+        string billing_cycle  ""
+        decimal price_per_period  ""
+        string features  ""
+    }
+    SUBSCRIPTIONS {
+        string id PK ""
+        string tenant_id FK ""
+        string plan_id FK ""
+        datetime start_date  ""
+        datetime end_date  ""
+        string status  ""
+        datetime next_billing_date  ""
+        datetime created_at  ""
+    }
+    USAGE_METERS {
+        string id PK ""
+        string tenant_id FK ""
+        string meter_type  ""
+        string unit  ""
+        int included_quota  ""
+        decimal price_per_unit  ""
+    }
+    METER_LOGS {
+        string id PK ""
+        string meter_id FK ""
+        string tenant_id FK ""
+        datetime timestamp  ""
+        int value  ""
+        string source  ""
+        string ref_id  ""
+    }
+    BILLINGS {
+        string id PK ""
+        string tenant_id FK ""
+        datetime period_start  ""
+        datetime period_end  ""
+        decimal subscription_charges  ""
+        decimal usage_charges  ""
+        decimal adjustments  ""
+        decimal total_amount  ""
+        string status  ""
+        datetime created_at  ""
+    }
+    INVOICES {
+        string id PK ""
+        string billing_id FK ""
+        string tenant_id FK ""
+        string invoice_number  ""
+        decimal amount  ""
+        string currency  ""
+        datetime due_date  ""
+        string status  ""
+        string line_items  ""
+        datetime created_at  ""
+    }
+    INVOICE_LINE_ITEMS {
+        string id PK ""
+        string invoice_id FK ""
+        string item_type ""
+        string item_ref_id ""
+        string description ""
+        decimal unit_price ""
+        int quantity ""
+        decimal amount ""
+    }
+    PAYMENTS {
+        string id PK ""
+        string invoice_id FK ""
+        string tenant_id FK ""
+        decimal amount  ""
+        string method  ""
+        string payment_type  ""
+        string status  ""
+        string txn_ref  ""
+        datetime created_at  ""
+    }
+    REFUNDS {
+        string id PK ""
+        string payment_id FK ""
+        string tenant_id FK ""
+        decimal amount  ""
+        string reason  ""
+        string status  ""
+        datetime processed_at  ""
+    }
+    AUDIT_LOGS {
+        string id PK ""
+        string tenant_id FK ""
+        string user_id FK ""
+        string action  ""
+        string ref_table  ""
+        string ref_id  ""
+        string metadata  ""
+        datetime created_at  ""
+    }
+    HOTELS {
+        string id PK ""
+        string tenant_id FK ""
+        string code  ""
+        string name  ""
+        string address  ""
+        string timezone  ""
+        string default_currency  ""
+        string status  ""
+        datetime created_at  ""
+    }
+    ROOM_TYPES {
+        string id PK ""
+        string hotel_id FK ""
+        string code  ""
+        string name  ""
+        string description  ""
+        decimal base_price  ""
+    }
+    ROOMS {
+        string id PK ""
+        string hotel_id FK ""
+        string room_type_id FK ""
+        string number  ""
+        string status  ""
+        int floor  ""
+    }
+    ROOM_RATES {
+        string id PK ""
+        string room_type_id FK ""
+        date rate_date  ""
+        decimal price  ""
+        string pricing_rule  ""
+    }
+    PRODUCTS {
+        string id PK ""
+        string tenant_id FK ""
+        string hotel_id FK ""
+        string code  ""
+        string name  ""
+        decimal price  ""
+        string type  ""
+    }
+    DAMAGE_ITEMS_MASTER {  
+        string id PK ""
+        string hotel_id FK ""
+        string code ""
+        string name ""
+        decimal default_charge_price "" 
+    }
+    GUESTS {
+        string id PK ""
+        string tenant_id FK ""
+        string hotel_id FK ""
+        string name  ""  
+        string phone  "" 
+        string email  ""
+        string document_number  ""
+    }
+    RESERVATIONS {
+        string id PK ""
+        string tenant_id FK ""
+        string hotel_id FK ""
+        string guest_id FK ""
+        string room_id FK ""
+        datetime arrival_date  ""
+        datetime departure_date  ""
+        string status  ""
+        datetime created_at  ""
+    }
+    CHECKINS {
+        string id PK ""
+        string reservation_id FK ""
+        string guest_id FK ""
+        string room_id FK ""
+        datetime checkin_time  ""
+        string registered_by_user_id FK "" 
+        string license_plate  "" 
+    }
+    LICENSE_PLATE_LOGS {
+        string id PK ""
+        string tenant_id FK ""
+        string image_ref  ""
+        string plate_text  ""
+        float confidence  ""
+        datetime captured_at  ""
+        string checkin_id FK ""
+    }
+    CUSTOMER_BILLINGS { 
+        string id PK ""
+        string reservation_id FK ""
+        string hotel_id FK ""
+        datetime period_start ""
+        datetime period_end ""
+        decimal total_amount ""
+        string status ""
+        datetime created_at ""
+    }
+    CUSTOMER_INVOICES { 
+        string id PK ""
+        string customer_billing_id FK ""
+        string invoice_number ""
+        decimal amount ""
+        string currency ""
+        datetime due_date ""
+        string status ""
+        string payment_method ""
+        string issued_by_user_id FK ""
+        string parent_invoice_id FK "" 
+        datetime created_at ""
+    }
+    INVOICE_ITEMS { 
+        string id PK ""
+        string customer_invoice_id FK ""
+        string item_type ""  
+        string item_ref_id FK "" 
+        string description ""
+        decimal unit_price ""
+        int quantity ""
+        decimal amount ""
+    }
+    CUSTOMER_PAYMENTS { 
+        string id PK ""
+        string customer_invoice_id FK ""
+        string tenant_id FK ""
+        decimal amount ""
+        string method ""
+        string payment_type "" 
+        string status ""
+        string txn_ref ""
+        datetime created_at ""
+    }
+    CHECKOUTS {
+        string id PK ""
+        string reservation_id FK ""
+        string guest_id FK ""
+        string room_id FK ""
+        datetime checkout_time  ""
+        string billed_invoice_id FK "" 
+    }
+    ROOM_TRANSFERS {
+        string id PK ""
+        string reservation_id FK ""
+        string hotel_id FK ""
+        string from_room_id FK ""
+        string to_room_id FK ""
+        datetime transfer_time  ""
+        string reason  ""
+        string processed_by  ""
+    }
+    HOUSEKEEPING {
+        string id PK ""
+        string room_id FK ""
+        string task  ""
+        string status  ""
+        string assigned_to_user_id FK "" 
+        datetime scheduled_at  ""
+        datetime completed_at  ""
+    }
+    ROOM_INSPECTIONS {
+        string id PK ""
+        string reservation_id FK ""
+        string room_id FK ""
+        string inspected_by_user_id FK ""
+        datetime inspection_time ""
+        string status ""
+        string notes ""
+        decimal total_consumption_charges ""
+        decimal total_damage_charges ""
+        datetime created_at ""
+    }
+    INSPECTION_CONSUMPTIONS {
+        string id PK ""
+        string inspection_id FK ""
+        string product_id FK ""
+        int quantity ""
+        decimal unit_price ""
+        decimal amount ""
+    }
+    INSPECTION_DAMAGES {
+        string id PK ""
+        string inspection_id FK ""
+        string damage_item_id FK ""
+        string description ""
+        string photos ""
+        decimal charge_amount ""
+    }
+    MAINTENANCE_TASKS {
+        string id PK ""
+        string hotel_id FK ""
+        string room_id FK ""
+        string damage_report_id FK ""
+        string title ""
+        string description ""
+        string task_type ""
+        string priority ""
+        string status ""
+        string assigned_to_user_id FK ""
+        datetime scheduled_at ""
+        datetime completed_at ""
+        decimal estimated_cost ""
+        datetime created_at ""
+    }
+    DAMAGE_REPORTS {
+        string id PK ""
+        string room_id FK ""
+        string damage_item_id FK "" 
+        string reported_by_user_id FK "" 
+        string description  ""
+        string photos  ""
+        decimal estimated_cost  "" 
+        string final_charge_amount "" 
+        string status  ""
+        datetime reported_at  ""
+    }
+    INVENTORY_ITEMS { 
+        string id PK ""
+        string tenant_id FK ""
+        string hotel_id FK ""
+        string sku  ""
+        string name  ""
+        int quantity_on_hand  ""
+        string unit  ""
+    }
+    CONSUMPTIONS {
+        string id PK ""
+        string reservation_id FK ""
+        string room_id FK ""
+        string product_id FK ""
+        int quantity  ""
+        decimal price  ""
+        string recorded_by_user_id FK "" 
+        datetime consumed_at  ""
+    }
+    TENANTS||--o{USERS:"has"
+    TENANTS||--o{ROLES:"defines"
+    ROLES||--o{USERS:"assigned_to"
+    ROLES||--o{ROLE_PERMISSIONS:"includes"
+    PERMISSIONS||--o{ROLE_PERMISSIONS:"maps"
+    TENANTS||--o{SUBSCRIPTIONS:"owns"
+    PLANS||--o{SUBSCRIPTIONS:"linked"
+    TENANTS||--o{USAGE_METERS:"defines"
+    USAGE_METERS||--o{METER_LOGS:"logs"
+    TENANTS||--o{BILLINGS:"generates"
+    BILLINGS||--o{INVOICES:"creates"
+    INVOICES||--o{INVOICE_LINE_ITEMS:"details"
+    INVOICES||--o{PAYMENTS:"paid_by"
+    PAYMENTS||--o{REFUNDS:"may_create"
+    TENANTS||--o{AUDIT_LOGS:"logs"
+    TENANTS||--o{HOTELS:"manages"
+    HOTELS||--o{ROOM_TYPES:"defines"
+    HOTELS||--o{ROOMS:"contains"
+    ROOM_TYPES||--o{ROOM_RATES:"priced_by"
+    ROOM_TYPES||--o{ROOMS:"categorizes"
+    HOTELS||--o{RESERVATIONS:"receives"
+    GUESTS||--o{RESERVATIONS:"makes"
+    RESERVATIONS||--o{CHECKINS:"becomes"
+    RESERVATIONS||--o{CHECKOUTS:"ends_with"
+    RESERVATIONS||--o{ROOM_TRANSFERS:"may_have"
+    CHECKINS||--o{LICENSE_PLATE_LOGS:"may_record"
+    ROOMS||--o{HOUSEKEEPING:"serviced_by"
+    ROOMS||--o{DAMAGE_REPORTS:"may_have"
+    ROOMS||--o{ROOM_INSPECTIONS:"inspected"
+    ROOMS||--o{MAINTENANCE_TASKS:"requires"
+    RESERVATIONS||--o{ROOM_INSPECTIONS:"has"
+    ROOM_INSPECTIONS||--o{INSPECTION_CONSUMPTIONS:"records"
+    ROOM_INSPECTIONS||--o{INSPECTION_DAMAGES:"documents"
+    INSPECTION_CONSUMPTIONS||o--||PRODUCTS:"uses"
+    INSPECTION_DAMAGES||o--||DAMAGE_ITEMS_MASTER:"references"
+    DAMAGE_REPORTS||--o{MAINTENANCE_TASKS:"creates"
+    HOTELS||--o{MAINTENANCE_TASKS:"manages"
+    USERS||--o{ROOM_INSPECTIONS:"performs"
+    USERS||--o{MAINTENANCE_TASKS:"assigned"
+    HOTELS||--o{INVENTORY_ITEMS:"stocks"
+    HOTELS||--o{PRODUCTS:"offers"
+    HOTELS||--o{DAMAGE_ITEMS_MASTER:"defines"
+    DAMAGE_ITEMS_MASTER||--o{DAMAGE_REPORTS:"categorizes"
+    RESERVATIONS||--o{CONSUMPTIONS:"records"
+    RESERVATIONS||--o{CUSTOMER_BILLINGS:"calculates"
+    CUSTOMER_BILLINGS||--o{CUSTOMER_INVOICES:"issues"
+    CUSTOMER_INVOICES||--o{INVOICE_ITEMS:"details"
+    CUSTOMER_INVOICES||--o{CUSTOMER_PAYMENTS:"paid_by"
+    CHECKOUTS|o--||CUSTOMER_INVOICES:"billed_with"
+    USERS||--o{CUSTOMER_INVOICES:"issued_by"
+    USERS||--o{CHECKINS:"registered_by"
+    USERS||--o{CONSUMPTIONS:"recorded_by"
+    USERS||--o{DAMAGE_REPORTS:"reported_by"
+    CUSTOMER_INVOICES|o--o{CUSTOMER_INVOICES:"split_or_merged"

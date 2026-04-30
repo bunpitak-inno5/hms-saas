@@ -1,0 +1,95 @@
+name: Deploy Production
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: SSH into server
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            eval "$(ssh-agent -s)" 
+            ssh-add ~/.ssh/dejgit_ed25519
+            cd /var/www/hms-prod/
+            echo "Changed directory to /var/www/hms-prod/"
+            if [ "$(git rev-parse --abbrev-ref HEAD)" != "main" ]; then
+              echo "Not on main branch, exiting."
+              exit 1
+            fi
+            echo "Currently on main branch "
+            git pull
+            echo "Pulled latest changes from main branch"
+            cd /var/www/hms-prod/infra/
+            echo "Changed directory to /var/www/hms-prod/infra/"
+            docker-compose -f docker-compose-prod.yaml down
+            echo "Stopped docker containers"
+            docker-compose -f docker-compose-prod.yaml up -d
+            echo "Started docker containers with docker-compose-prod.yaml"
+
+      - name: Checkout repository
+        uses: actions/checkout@v2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Clean server build folder
+        uses: appleboy/ssh-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          script: |
+            rm -rf /var/www/hms-prod/apps/web/build/*
+            rm -rf /var/www/hms-prod/apps/web/index.html
+            rm -rf /var/www/hms-prod/apps/web/assets/
+            echo "Cleaned old build files"
+
+      - name: Create .env file for Vite
+        run: |
+          if [ -z "${{ secrets.VITE_API_URL_PROD }}" ]; then
+            echo "::error::VITE_API_URL_PROD secret is not set!"
+            exit 1
+          fi
+          echo -e "VITE_ENV=${{ secrets.VITE_ENV_PROD }}\nVITE_API_URL=${{ secrets.VITE_API_URL_PROD }}\nVITE_PORT=${{ secrets.VITE_PORT_PROD }}\nVITE_VERSION=${{ secrets.VITE_VERSION_PROD }}" > apps/web/.env.production
+
+      - name: Show contents of .env.production
+        run: cat apps/web/.env.production
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - name: Install dependencies
+        run: |
+          cd apps/web
+          pnpm install --frozen-lockfile
+
+      - name: Build app
+        run: |
+          cd apps/web
+          pnpm build:prod
+
+      - name: Check build output
+        run: ls -la apps/web/build
+
+      - name: Copy build to server
+        uses: appleboy/scp-action@master
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          password: ${{ secrets.SSH_PASSWORD }}
+          source: "apps/web/build/**"
+          target: /var/www/hms-prod/apps/web/build/
+          strip_components: 3
